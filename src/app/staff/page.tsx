@@ -8,6 +8,8 @@ export default function StaffPage() {
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   async function load() {
     const res = (await fetch("/api/staff").then((r) => r.json())) as {
@@ -36,6 +38,27 @@ export default function StaffPage() {
     }
   }
 
+  async function handleDelete(s: StaffMember) {
+    if (!window.confirm(`「${s.name}」を削除します。よろしいですか？`)) {
+      return;
+    }
+    setDeletingId(s.id);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/staff/${s.id}`, { method: "DELETE" });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error ?? "削除に失敗しました");
+      }
+      setMessage("削除しました");
+      await load();
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "エラーが発生しました");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <div className="space-y-8">
       <h1 className="text-xl font-bold text-ink">担当者</h1>
@@ -58,12 +81,25 @@ export default function StaffPage() {
         >
           追加する
         </button>
+        {message && (
+          <span className="text-sm text-muted self-center">{message}</span>
+        )}
       </form>
 
       <ul className="bg-surface border border-border rounded-lg divide-y divide-border shadow-soft">
         {staff.map((s) => (
-          <li key={s.id} className="px-4 py-2 text-sm text-ink">
-            {s.name}
+          <li
+            key={s.id}
+            className="px-4 py-2 text-sm text-ink flex items-center justify-between"
+          >
+            <span>{s.name}</span>
+            <button
+              onClick={() => handleDelete(s)}
+              disabled={deletingId === s.id}
+              className="text-xs text-warn hover:underline disabled:opacity-50"
+            >
+              {deletingId === s.id ? "削除中…" : "削除"}
+            </button>
           </li>
         ))}
         {staff.length === 0 && (
