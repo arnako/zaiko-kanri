@@ -215,7 +215,7 @@ export function TransactionForm({ direction }: { direction: TxDirection }) {
           <button
             type="submit"
             disabled={submitting}
-            className="bg-accent hover:bg-accent-strong text-white px-4 py-2 rounded-md text-sm disabled:opacity-50 shadow-soft"
+            className="bg-accent hover:bg-accent-strong text-ink px-4 py-2 rounded-md text-sm disabled:opacity-50 shadow-soft"
           >
             {submitting ? "登録中…" : "記録する"}
           </button>

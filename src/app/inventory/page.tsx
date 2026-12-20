@@ -42,13 +42,13 @@ export default async function InventoryPage({
         <div className="flex gap-2">
           <Link
             href="/transactions/in"
-            className="text-sm bg-accent hover:bg-accent-strong text-white px-4 py-2 rounded-md shadow-soft"
+            className="text-sm bg-accent hover:bg-accent-strong text-ink px-4 py-2 rounded-md shadow-soft"
           >
             入庫
           </Link>
           <Link
             href="/transactions/out"
-            className="text-sm bg-accent hover:bg-accent-strong text-white px-4 py-2 rounded-md shadow-soft"
+            className="text-sm bg-accent hover:bg-accent-strong text-ink px-4 py-2 rounded-md shadow-soft"
           >
             出庫
           </Link>
@@ -62,7 +62,7 @@ export default async function InventoryPage({
             href={tab.value ? `/inventory?category=${tab.value}` : "/inventory"}
             className={`px-3 py-1.5 rounded-md border border-border ${
               (category ?? "") === tab.value
-                ? "bg-accent text-white border-accent"
+                ? "bg-accent text-ink border-accent"
                 : "bg-surface text-muted"
             }`}
           >

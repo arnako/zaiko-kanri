@@ -176,7 +176,7 @@ export default function SuppliersPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="bg-accent hover:bg-accent-strong text-white px-4 py-2 rounded-md text-sm disabled:opacity-50 shadow-soft"
+            className="bg-accent hover:bg-accent-strong text-ink px-4 py-2 rounded-md text-sm disabled:opacity-50 shadow-soft"
           >
             追加する
           </button>
@@ -256,7 +256,7 @@ export default function SuppliersPage() {
                       <button
                         onClick={() => handleUpdate(s.id)}
                         disabled={editSubmitting}
-                        className="bg-accent hover:bg-accent-strong text-white px-2 py-1 rounded disabled:opacity-50"
+                        className="bg-accent hover:bg-accent-strong text-ink px-2 py-1 rounded disabled:opacity-50"
                       >
                         保存
                       </button>

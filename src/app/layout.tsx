@@ -23,7 +23,7 @@ const THEME_INIT_SCRIPT = `
 (function () {
   try {
     var theme = window.localStorage.getItem('theme');
-    if (theme === 'light' || theme === 'warm') {
+    if (theme === 'light' || theme === 'pale') {
       document.documentElement.setAttribute('data-theme', theme);
     }
   } catch (e) {}
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ja"
-      data-theme="warm"
+      data-theme="pale"
       className="h-full antialiased"
       suppressHydrationWarning
     >

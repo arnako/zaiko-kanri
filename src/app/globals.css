@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
-/* 「warm」= 明るく温かみのあるクリーム・テラコッタ系（デフォルト） */
-/* 「light」= 定番のライトモード（白＋ニュートラルグレー＋青系アクセント） */
+/* 「pale」= 白地＋ペールカラー（#eef系の淡いラベンダーブルー）のアクセント（デフォルト） */
+/* 「light」= 白＋ニュートラルグレー＋はっきりした青系アクセント（代替モード） */
 :root,
-:root[data-theme="warm"] {
-  --color-base: #fffaf2; /* メイン背景色：明るいクリーム */
-  --color-surface: #fff1df; /* サブ背景・カード色：温かいピーチベージュ */
-  --color-border: #f2d9bb; /* ボーダー・区切り線 */
-  --color-ink: #4a3626; /* メインテキスト：温かみのあるダークブラウン */
-  --color-muted: #9c7f62; /* サブテキスト・注釈 */
-  --color-accent: #e2883f; /* メインアクセント・ボタン：明るいアンバー */
-  --color-accent-strong: #c96a1f; /* ホバー・強調アクセント */
-  --color-warn: #c1483a; /* 警告テキスト */
-  --color-warn-surface: #fbe3da; /* 警告行の背景色 */
-  --shadow-soft: 0 1px 2px rgba(74, 54, 38, 0.06), 0 2px 10px rgba(74, 54, 38, 0.08);
+:root[data-theme="pale"] {
+  --color-base: #ffffff; /* メイン背景色：ホワイト */
+  --color-surface: #f8f8ff; /* サブ背景・カード色：ごく淡いラベンダーの白 */
+  --color-border: #e3e3f7; /* ボーダー・区切り線：淡いラベンダーブルー */
+  --color-ink: #2d2d3a; /* メインテキスト */
+  --color-muted: #76768f; /* サブテキスト・注釈 */
+  --color-accent: #cfcff6; /* メインアクセント（ペールラベンダーブルー #eef系） */
+  --color-accent-strong: #a9a9ec; /* ホバー・強調アクセント（少し濃いペール） */
+  --color-warn: #c0392b; /* 警告テキスト */
+  --color-warn-surface: #fbe4e1; /* 警告行の背景色 */
+  --shadow-soft: 0 1px 2px rgba(45, 45, 58, 0.05), 0 2px 10px rgba(45, 45, 58, 0.07);
 }
 
 :root[data-theme="light"] {

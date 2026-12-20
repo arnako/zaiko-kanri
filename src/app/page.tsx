@@ -18,13 +18,13 @@ const MENU = [
     href: "/transactions/in",
     label: "入庫",
     desc: "仕入れた材料・商品を登録",
-    style: "bg-accent hover:bg-accent-strong text-white",
+    style: "bg-accent hover:bg-accent-strong text-ink",
   },
   {
     href: "/transactions/out",
     label: "出庫",
     desc: "使用・販売した分を登録",
-    style: "bg-accent hover:bg-accent-strong text-white",
+    style: "bg-accent hover:bg-accent-strong text-ink",
   },
   {
     href: "/inventory",

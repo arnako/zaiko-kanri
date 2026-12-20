@@ -54,7 +54,7 @@ export default function StaffPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="bg-accent hover:bg-accent-strong text-white px-4 py-1.5 rounded-md text-sm disabled:opacity-50 shadow-soft"
+          className="bg-accent hover:bg-accent-strong text-ink px-4 py-1.5 rounded-md text-sm disabled:opacity-50 shadow-soft"
         >
           追加する
         </button>
