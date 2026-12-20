@@ -1,7 +1,7 @@
 # 在庫管理（zaiko-kanri）
 
 サロンの材料・商品在庫を管理するWebアプリです。
-既存のGoogleスプレッドシート「アプリ定義_在庫一覧」（入出庫記録／在庫【材料】／在庫【商品】／初回仕入先登録）の構成を踏襲し、入出庫記録から在庫数・在庫金額を**自動集計**します。ログイン機能はなく、入出庫時に担当者を選択する簡易方式です。
+既存のGoogleスプレッドシートの構成を踏襲し、入出庫記録から在庫数・在庫金額を**自動集計**します。ログイン機能はなく、入出庫時に担当者を選択する簡易方式です。
 
 ## 技術スタック
 - **Next.js 16**（App Router / TypeScript / Tailwind CSS v4）
@@ -9,37 +9,43 @@
 - **Cloudflare D1**（SQLiteベースのサーバーレスDB）
 - **GitHub**（ソース管理。Cloudflareの「Gitと連携」機能でpush時に自動デプロイ）
 
-## 機能（MVP）
-- 入出庫記録の入力（日付・入庫／出庫・品名・数量・単価・仕入先・担当者・メモ）
-- 在庫一覧の自動集計（材料／商品、未開封・使用中・合計数量・在庫金額）
-- 仕入先マスタ管理
-- 担当者マスタ（ログインなし、選択式）
-- 在庫僅少アラート（品目ごとに設定した閾値を下回ると一覧・ダッシュボードで警告表示）
+## 画面構成
+- **トップ**（`/`）… 【入庫】【出庫】【在庫一覧】の3ボタン＋現在の在庫一覧を1画面で表示
+- **入庫**（`/transactions/in`）… 日付・品名・仕入先・金額（税込単価）・数量・更新者・メモ
+- **出庫**（`/transactions/out`）… 日付・品名・仕入先・数量・更新者・メモ（金額なし）
+- **在庫一覧**（`/inventory`）… 材料／商品タブ切り替え、在庫僅少アラート表示
+- **品目マスタ**（`/items`）… 品目の登録・編集・削除
+- **仕入先マスタ**（`/suppliers`）… 仕入先の登録・編集・削除
+- **担当者**（`/staff`）… 担当者の登録（ログインなし、選択式）
+
+画面右上のボタンで、明るいウォーム配色とライトモードを切り替えられます（選択はブラウザに保存されます）。
+
+## 在庫数・在庫金額の計算ロジック（最終仕入原価法）
+`stock_transactions`（入出庫記録）への登録のみで自動集計されます（`inventory_summary` ビュー）。
+
+- 入庫: 数量を加算し、品目マスタの「直近仕入単価」を今回の仕入単価で更新
+- 出庫: 数量を減算（単価の変更はなし）
+- 在庫金額 = 直近仕入単価 × 在庫数量（＝最終仕入原価法）
+
+## 品目・仕入先の削除について
+- **品目**: 入出庫記録が1件もない場合のみ完全に削除します。記録がある場合は一覧・選択肢から非表示にします（データは保持）。
+- **仕入先**: 品目または入出庫記録から参照されている場合は削除できません（エラーメッセージが表示されます）。先に品目側の仕入先を変更してから削除してください。
 
 ## ディレクトリ構成（抜粋）
 ```
 schema.sql                … D1のテーブル定義（仕入先/品目/担当者/入出庫トランザクション/在庫集計ビュー）
 wrangler.jsonc            … Cloudflare Workersの設定（D1バインディングなど）
 open-next.config.ts       … OpenNext (Cloudflare) の設定
-src/app/page.tsx          … ダッシュボード（在庫金額サマリ・アラート一覧）
+src/app/page.tsx          … トップ画面（入庫/出庫/在庫一覧ボタン＋在庫一覧）
 src/app/inventory/        … 在庫一覧画面
-src/app/transactions/     … 入出庫記録の入力・一覧画面
-src/app/suppliers/        … 仕入先マスタ画面
+src/app/transactions/in/  … 入庫記録の入力・一覧画面
+src/app/transactions/out/ … 出庫記録の入力・一覧画面
+src/app/items/            … 品目マスタ画面（登録・編集・削除）
+src/app/suppliers/        … 仕入先マスタ画面（登録・編集・削除）
 src/app/staff/            … 担当者マスタ画面
 src/app/api/              … 各種API Route Handlers（inventory/items/suppliers/staff/transactions）
 src/lib/db.ts             … D1バインディング取得ヘルパー
 ```
-
-## 在庫数・在庫金額の計算ロジック
-元のスプレッドシートでは「在庫【材料】」「在庫【商品】」シートの数量・合計欄を手入力で更新していましたが、
-本アプリでは `stock_transactions`（入出庫記録）への登録のみで自動集計されます（`inventory_summary` ビュー）。
-
-- 入庫: 未開封数量（`qty_sealed`）が加算され、品目マスタの「直近仕入単価」も更新
-- 出庫:
-  - 「未開封を出庫」… 未開封数量を減算（元シートの単純出庫に相当）
-  - 「未開封→使用中へ開封」… 未開封を減らし、使用中を増やす
-  - 「使用中を消費」… 使用中数量を減算
-- 在庫金額 = 直近仕入単価 ×（未開封数量 + 使用中数量）※元シートと同じ計算式
 
 ## セットアップ手順
 
@@ -84,17 +90,17 @@ npm run dev
 npm run preview
 ```
 
-### 6. GitHubリポジトリの作成とpush
+### 6. GitHubリポジトリへのpush
+このリポジトリは既に GitHub（`arnako/zaiko-kanri`）に接続済みです。変更がある場合は通常どおり：
 ```bash
 git add -A
-git commit -m "Initial commit: 在庫管理アプリの雛形"
-gh repo create <あなたのリポジトリ名> --private --source=. --remote=origin --push
+git commit -m "変更内容"
+git push origin main
 ```
-（`gh` コマンドがない場合は、GitHub上で空のリポジトリを作成し、`git remote add origin <URL>` → `git push -u origin main` でも構いません）
 
 ### 7. Cloudflareと連携して自動デプロイ
 Cloudflareダッシュボード → Workers & Pages → 「新規作成」→「Workers」→「Gitに接続」で、
-上記で作成したGitHubリポジトリを選択してください。ビルドコマンドは `npm run deploy`（または `opennextjs-cloudflare build`）、
+`arnako/zaiko-kanri` リポジトリを選択してください。ビルドコマンドは `npm run deploy`（または `opennextjs-cloudflare build`）、
 出力は Workers ビルド設定の指示に従ってください。D1のバインディング（`DB` → `zaiko-kanri-db`）が
 Cloudflareダッシュボード側でも設定されていることを確認してください（`wrangler.jsonc` の内容が自動的に反映されます）。
 
@@ -108,6 +114,5 @@ npm run cf-typegen
 
 ## 今後の拡張候補
 - 在庫アラートのメール/Slack通知（Cloudflare Workers Cron Triggers + 外部通知）
-- 品目マスタ・仕入先マスタの編集・削除UI
 - CSVエクスポート（既存スプレッドシート運用との併用期間向け）
 - 月次の入出庫集計レポート
