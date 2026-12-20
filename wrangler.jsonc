@@ -8,13 +8,11 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  // `wrangler d1 create zaiko-kanri-db` を実行すると発行される database_id を
-  // 下記の "REPLACE_WITH_YOUR_D1_DATABASE_ID" に置き換えてください。
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "zaiko-kanri-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "8fbdcb2a-4256-4738-b926-01e7e39b3c73"
     }
   ],
   "observability": {
