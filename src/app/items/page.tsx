@@ -3,19 +3,34 @@
 import { useEffect, useState } from "react";
 import type { Item, ItemCategory, Supplier } from "@/lib/types";
 
+type ItemFormState = {
+  category: ItemCategory;
+  name: string;
+  unit: string;
+  default_supplier_id: string;
+  alert_threshold: string;
+};
+
+const EMPTY_FORM: ItemFormState = {
+  category: "material",
+  name: "",
+  unit: "",
+  default_supplier_id: "",
+  alert_threshold: "",
+};
+
 export default function ItemsPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  const [form, setForm] = useState({
-    category: "material" as ItemCategory,
-    name: "",
-    unit: "",
-    default_supplier_id: "",
-    alert_threshold: "",
-  });
+  const [form, setForm] = useState<ItemFormState>(EMPTY_FORM);
+
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editForm, setEditForm] = useState<ItemFormState>(EMPTY_FORM);
+  const [editSubmitting, setEditSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   async function load() {
     const [itemsRes, suppliersRes] = await Promise.all([
@@ -57,18 +72,92 @@ export default function ItemsPage() {
         throw new Error(err.error ?? "登録に失敗しました");
       }
       setMessage("登録しました");
-      setForm({
-        category: form.category,
-        name: "",
-        unit: "",
-        default_supplier_id: "",
-        alert_threshold: "",
-      });
+      setForm({ ...EMPTY_FORM, category: form.category });
       await load();
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "エラーが発生しました");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  function startEdit(item: Item) {
+    setMessage(null);
+    setEditingId(item.id);
+    setEditForm({
+      category: item.category,
+      name: item.name,
+      unit: item.unit,
+      default_supplier_id: item.default_supplier_id
+        ? String(item.default_supplier_id)
+        : "",
+      alert_threshold: String(item.alert_threshold ?? 0),
+    });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setEditForm(EMPTY_FORM);
+  }
+
+  async function handleUpdate(id: number) {
+    setEditSubmitting(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/items/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category: editForm.category,
+          name: editForm.name,
+          unit: editForm.unit,
+          default_supplier_id: editForm.default_supplier_id
+            ? Number(editForm.default_supplier_id)
+            : null,
+          alert_threshold: editForm.alert_threshold
+            ? Number(editForm.alert_threshold)
+            : 0,
+        }),
+      });
+      if (!res.ok) {
+        const err = (await res.json()) as { error?: string };
+        throw new Error(err.error ?? "更新に失敗しました");
+      }
+      setMessage("更新しました");
+      cancelEdit();
+      await load();
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "エラーが発生しました");
+    } finally {
+      setEditSubmitting(false);
+    }
+  }
+
+  async function handleDelete(item: Item) {
+    if (!window.confirm(`「${item.name}」を削除します。よろしいですか？`)) {
+      return;
+    }
+    setDeletingId(item.id);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/items/${item.id}`, { method: "DELETE" });
+      const data = (await res.json()) as {
+        error?: string;
+        deactivated?: boolean;
+      };
+      if (!res.ok) {
+        throw new Error(data.error ?? "削除に失敗しました");
+      }
+      setMessage(
+        data.deactivated
+          ? "この品目は入出庫記録があるため、一覧からは非表示にしました"
+          : "削除しました"
+      );
+      await load();
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "エラーが発生しました");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -172,32 +261,143 @@ export default function ItemsPage() {
               <th className="text-left px-3 py-2">主な仕入先</th>
               <th className="text-right px-3 py-2">直近仕入単価</th>
               <th className="text-right px-3 py-2">アラート閾値</th>
+              <th className="text-right px-3 py-2">操作</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {items.map((item) => (
-              <tr key={item.id}>
-                <td className="px-3 py-2 text-xs text-muted">
-                  {item.category === "material" ? "材料" : "商品"}
-                </td>
-                <td className="px-3 py-2 font-medium text-ink">{item.name}</td>
-                <td className="px-3 py-2 text-ink">{item.unit}</td>
-                <td className="px-3 py-2 text-muted">
-                  {suppliers.find((s) => s.id === item.default_supplier_id)
-                    ?.name ?? "-"}
-                </td>
-                <td className="px-3 py-2 text-right text-ink">
-                  ¥{item.last_unit_price.toLocaleString()}
-                </td>
-                <td className="px-3 py-2 text-right text-ink">
-                  {item.alert_threshold}
-                  {item.unit}
-                </td>
-              </tr>
-            ))}
+            {items.map((item) =>
+              editingId === item.id ? (
+                <tr key={item.id} className="bg-base">
+                  <td className="px-3 py-2">
+                    <select
+                      value={editForm.category}
+                      onChange={(e) =>
+                        setEditForm({
+                          ...editForm,
+                          category: e.target.value as ItemCategory,
+                        })
+                      }
+                      className="border border-border rounded px-2 py-1 bg-base text-ink text-xs"
+                    >
+                      <option value="material">材料</option>
+                      <option value="product">商品</option>
+                    </select>
+                  </td>
+                  <td className="px-3 py-2">
+                    <input
+                      value={editForm.name}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, name: e.target.value })
+                      }
+                      className="border border-border rounded px-2 py-1 bg-base text-ink w-full"
+                    />
+                  </td>
+                  <td className="px-3 py-2">
+                    <input
+                      value={editForm.unit}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, unit: e.target.value })
+                      }
+                      className="border border-border rounded px-2 py-1 bg-base text-ink w-20"
+                    />
+                  </td>
+                  <td className="px-3 py-2">
+                    <select
+                      value={editForm.default_supplier_id}
+                      onChange={(e) =>
+                        setEditForm({
+                          ...editForm,
+                          default_supplier_id: e.target.value,
+                        })
+                      }
+                      className="border border-border rounded px-2 py-1 bg-base text-ink"
+                    >
+                      <option value="">選択してください</option>
+                      {suppliers.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="px-3 py-2 text-right text-muted">
+                    ¥{item.last_unit_price.toLocaleString()}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    <input
+                      type="number"
+                      min={0}
+                      value={editForm.alert_threshold}
+                      onChange={(e) =>
+                        setEditForm({
+                          ...editForm,
+                          alert_threshold: e.target.value,
+                        })
+                      }
+                      className="border border-border rounded px-2 py-1 bg-base text-ink w-16 text-right"
+                    />
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="flex justify-end gap-2 text-xs">
+                      <button
+                        onClick={() => handleUpdate(item.id)}
+                        disabled={editSubmitting}
+                        className="bg-accent hover:bg-accent-strong text-white px-2 py-1 rounded disabled:opacity-50"
+                      >
+                        保存
+                      </button>
+                      <button
+                        onClick={cancelEdit}
+                        className="border border-border px-2 py-1 rounded text-muted"
+                      >
+                        取消
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                <tr key={item.id}>
+                  <td className="px-3 py-2 text-xs text-muted">
+                    {item.category === "material" ? "材料" : "商品"}
+                  </td>
+                  <td className="px-3 py-2 font-medium text-ink">
+                    {item.name}
+                  </td>
+                  <td className="px-3 py-2 text-ink">{item.unit}</td>
+                  <td className="px-3 py-2 text-muted">
+                    {suppliers.find((s) => s.id === item.default_supplier_id)
+                      ?.name ?? "-"}
+                  </td>
+                  <td className="px-3 py-2 text-right text-ink">
+                    ¥{item.last_unit_price.toLocaleString()}
+                  </td>
+                  <td className="px-3 py-2 text-right text-ink">
+                    {item.alert_threshold}
+                    {item.unit}
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="flex justify-end gap-2 text-xs">
+                      <button
+                        onClick={() => startEdit(item)}
+                        className="text-accent-strong hover:underline"
+                      >
+                        編集
+                      </button>
+                      <button
+                        onClick={() => handleDelete(item)}
+                        disabled={deletingId === item.id}
+                        className="text-warn hover:underline disabled:opacity-50"
+                      >
+                        {deletingId === item.id ? "削除中…" : "削除"}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              )
+            )}
             {items.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-muted">
+                <td colSpan={7} className="px-3 py-6 text-center text-muted">
                   品目が登録されていません
                 </td>
               </tr>
