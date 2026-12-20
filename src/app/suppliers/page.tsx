@@ -49,30 +49,30 @@ export default function SuppliersPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-xl font-bold">仕入先マスタ</h1>
+      <h1 className="text-xl font-bold text-ink">仕入先マスタ</h1>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white border rounded-lg p-4 grid grid-cols-2 sm:grid-cols-4 gap-4"
+        className="bg-surface border border-border rounded-lg p-4 grid grid-cols-2 sm:grid-cols-4 gap-4 shadow-soft"
       >
-        <label className="text-sm flex flex-col gap-1">
+        <label className="text-sm flex flex-col gap-1 text-ink">
           仕入先名
           <input
             required
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="border rounded px-2 py-1.5"
+            className="border border-border rounded px-2 py-1.5 bg-base text-ink"
           />
         </label>
-        <label className="text-sm flex flex-col gap-1">
+        <label className="text-sm flex flex-col gap-1 text-ink">
           フリガナ
           <input
             value={form.kana}
             onChange={(e) => setForm({ ...form, kana: e.target.value })}
-            className="border rounded px-2 py-1.5"
+            className="border border-border rounded px-2 py-1.5 bg-base text-ink"
           />
         </label>
-        <label className="text-sm flex items-center gap-2 mt-5">
+        <label className="text-sm flex items-center gap-2 mt-5 text-ink">
           <input
             type="checkbox"
             checked={form.handles_material}
@@ -82,7 +82,7 @@ export default function SuppliersPage() {
           />
           材料を扱う
         </label>
-        <label className="text-sm flex items-center gap-2 mt-5">
+        <label className="text-sm flex items-center gap-2 mt-5 text-ink">
           <input
             type="checkbox"
             checked={form.handles_product}
@@ -92,28 +92,28 @@ export default function SuppliersPage() {
           />
           商品を扱う
         </label>
-        <label className="text-sm flex flex-col gap-1 col-span-2 sm:col-span-4">
+        <label className="text-sm flex flex-col gap-1 col-span-2 sm:col-span-4 text-ink">
           メモ
           <input
             value={form.memo}
             onChange={(e) => setForm({ ...form, memo: e.target.value })}
-            className="border rounded px-2 py-1.5"
+            className="border border-border rounded px-2 py-1.5 bg-base text-ink"
           />
         </label>
         <div className="col-span-2 sm:col-span-4">
           <button
             type="submit"
             disabled={submitting}
-            className="bg-gray-900 text-white px-4 py-2 rounded-md text-sm disabled:opacity-50"
+            className="bg-accent hover:bg-accent-strong text-white px-4 py-2 rounded-md text-sm disabled:opacity-50 shadow-soft"
           >
             追加する
           </button>
         </div>
       </form>
 
-      <div className="bg-white border rounded-lg overflow-hidden">
+      <div className="bg-surface border border-border rounded-lg overflow-hidden shadow-soft">
         <table className="w-full text-sm">
-          <thead className="bg-gray-100 text-gray-500 text-xs">
+          <thead className="bg-border/40 text-muted text-xs">
             <tr>
               <th className="text-left px-3 py-2">仕入先名</th>
               <th className="text-left px-3 py-2">フリガナ</th>
@@ -122,14 +122,14 @@ export default function SuppliersPage() {
               <th className="text-left px-3 py-2">メモ</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-border">
             {suppliers.map((s) => (
               <tr key={s.id}>
-                <td className="px-3 py-2 font-medium">{s.name}</td>
-                <td className="px-3 py-2 text-gray-500">{s.kana}</td>
-                <td className="px-3 py-2">{s.handles_material ? "○" : ""}</td>
-                <td className="px-3 py-2">{s.handles_product ? "○" : ""}</td>
-                <td className="px-3 py-2 text-gray-500">{s.memo}</td>
+                <td className="px-3 py-2 font-medium text-ink">{s.name}</td>
+                <td className="px-3 py-2 text-muted">{s.kana}</td>
+                <td className="px-3 py-2 text-ink">{s.handles_material ? "○" : ""}</td>
+                <td className="px-3 py-2 text-ink">{s.handles_product ? "○" : ""}</td>
+                <td className="px-3 py-2 text-muted">{s.memo}</td>
               </tr>
             ))}
           </tbody>

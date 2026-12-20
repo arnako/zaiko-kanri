@@ -38,8 +38,8 @@ export default function StaffPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-xl font-bold">担当者</h1>
-      <p className="text-sm text-gray-500">
+      <h1 className="text-xl font-bold text-ink">担当者</h1>
+      <p className="text-sm text-muted">
         ログイン機能はありません。入出庫記録の際に「誰が対応したか」を選べるようにするための一覧です。
       </p>
 
@@ -49,25 +49,25 @@ export default function StaffPage() {
           placeholder="担当者名"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="border rounded px-2 py-1.5 text-sm"
+          className="border border-border rounded px-2 py-1.5 text-sm bg-surface text-ink"
         />
         <button
           type="submit"
           disabled={submitting}
-          className="bg-gray-900 text-white px-4 py-1.5 rounded-md text-sm disabled:opacity-50"
+          className="bg-accent hover:bg-accent-strong text-white px-4 py-1.5 rounded-md text-sm disabled:opacity-50 shadow-soft"
         >
           追加する
         </button>
       </form>
 
-      <ul className="bg-white border rounded-lg divide-y">
+      <ul className="bg-surface border border-border rounded-lg divide-y divide-border shadow-soft">
         {staff.map((s) => (
-          <li key={s.id} className="px-4 py-2 text-sm">
+          <li key={s.id} className="px-4 py-2 text-sm text-ink">
             {s.name}
           </li>
         ))}
         {staff.length === 0 && (
-          <li className="px-4 py-6 text-center text-gray-400 text-sm">
+          <li className="px-4 py-6 text-center text-muted text-sm">
             担当者が登録されていません
           </li>
         )}

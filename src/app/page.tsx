@@ -18,19 +18,19 @@ const MENU = [
     href: "/transactions/in",
     label: "入庫",
     desc: "仕入れた材料・商品を登録",
-    color: "bg-emerald-600 hover:bg-emerald-700",
+    style: "bg-accent hover:bg-accent-strong text-white",
   },
   {
     href: "/transactions/out",
     label: "出庫",
     desc: "使用・販売した分を登録",
-    color: "bg-amber-600 hover:bg-amber-700",
+    style: "bg-accent hover:bg-accent-strong text-white",
   },
   {
     href: "/inventory",
     label: "在庫一覧",
     desc: "品目ごとの在庫を詳しく見る",
-    color: "bg-gray-900 hover:bg-gray-800",
+    style: "bg-surface border border-border text-ink hover:bg-border",
   },
 ];
 
@@ -45,7 +45,7 @@ export default async function TopPage() {
           <Link
             key={m.href}
             href={m.href}
-            className={`${m.color} text-white rounded-xl p-6 flex flex-col gap-1 transition-colors`}
+            className={`${m.style} rounded-xl p-6 flex flex-col gap-1 shadow-soft transition-colors`}
           >
             <span className="text-2xl font-bold">【{m.label}】</span>
             <span className="text-sm opacity-90">{m.desc}</span>
@@ -54,13 +54,13 @@ export default async function TopPage() {
       </div>
 
       {alerts.length > 0 && (
-        <div className="text-sm text-red-600 font-medium">
+        <div className="text-sm text-warn font-medium">
           ⚠ 在庫僅少の品目が{alerts.length}件あります
         </div>
       )}
 
       <div>
-        <h1 className="text-lg font-bold mb-2">現在の在庫一覧</h1>
+        <h1 className="text-lg font-bold mb-2 text-ink">現在の在庫一覧</h1>
         <InventoryTable items={items} />
       </div>
     </div>

@@ -19,16 +19,16 @@ const NAV_ITEMS = [
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ja" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-gray-50 text-gray-900 font-sans">
-        <header className="bg-white border-b sticky top-0 z-10">
+      <body className="min-h-full flex flex-col bg-base text-ink font-sans">
+        <header className="bg-surface border-b border-border sticky top-0 z-10">
           <div className="mx-auto max-w-6xl px-4 py-3 flex items-center gap-6">
-            <span className="font-bold text-lg">在庫管理</span>
+            <span className="font-bold text-lg text-ink">在庫管理</span>
             <nav className="flex gap-4 text-sm">
               {NAV_ITEMS.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="text-gray-600 hover:text-gray-900 hover:underline"
+                  className="text-muted hover:text-accent-strong hover:underline"
                 >
                   {item.label}
                 </Link>

@@ -38,17 +38,17 @@ export default async function InventoryPage({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">在庫一覧</h1>
+        <h1 className="text-xl font-bold text-ink">在庫一覧</h1>
         <div className="flex gap-2">
           <Link
             href="/transactions/in"
-            className="text-sm bg-emerald-600 text-white px-4 py-2 rounded-md"
+            className="text-sm bg-accent hover:bg-accent-strong text-white px-4 py-2 rounded-md shadow-soft"
           >
             入庫
           </Link>
           <Link
             href="/transactions/out"
-            className="text-sm bg-amber-600 text-white px-4 py-2 rounded-md"
+            className="text-sm bg-accent hover:bg-accent-strong text-white px-4 py-2 rounded-md shadow-soft"
           >
             出庫
           </Link>
@@ -60,10 +60,10 @@ export default async function InventoryPage({
           <Link
             key={tab.value}
             href={tab.value ? `/inventory?category=${tab.value}` : "/inventory"}
-            className={`px-3 py-1.5 rounded-md border ${
+            className={`px-3 py-1.5 rounded-md border border-border ${
               (category ?? "") === tab.value
-                ? "bg-gray-900 text-white border-gray-900"
-                : "bg-white text-gray-600"
+                ? "bg-accent text-white border-accent"
+                : "bg-surface text-muted"
             }`}
           >
             {tab.label}

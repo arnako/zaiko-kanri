@@ -101,39 +101,39 @@ export function TransactionForm({ direction }: { direction: TxDirection }) {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-xl font-bold">【{title}】記録</h1>
+      <h1 className="text-xl font-bold text-ink">【{title}】記録</h1>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white border rounded-lg p-4 grid grid-cols-2 sm:grid-cols-3 gap-4"
+        className="bg-surface border border-border rounded-lg p-4 grid grid-cols-2 sm:grid-cols-3 gap-4 shadow-soft"
       >
-        <label className="text-sm flex flex-col gap-1">
+        <label className="text-sm flex flex-col gap-1 text-ink">
           日付
           <input
             type="date"
             required
             value={form.occurred_on}
             onChange={(e) => setForm({ ...form, occurred_on: e.target.value })}
-            className="border rounded px-2 py-1.5"
+            className="border border-border rounded px-2 py-1.5 bg-base text-ink"
           />
         </label>
 
-        <label className="text-sm flex flex-col gap-1">
+        <label className="text-sm flex flex-col gap-1 text-ink">
           {title}
           <input
             disabled
             value={title}
-            className="border rounded px-2 py-1.5 bg-gray-100 text-gray-500"
+            className="border border-border rounded px-2 py-1.5 bg-border/40 text-muted"
           />
         </label>
 
-        <label className="text-sm flex flex-col gap-1">
+        <label className="text-sm flex flex-col gap-1 text-ink">
           品名
           <select
             required
             value={form.item_id}
             onChange={(e) => setForm({ ...form, item_id: e.target.value })}
-            className="border rounded px-2 py-1.5"
+            className="border border-border rounded px-2 py-1.5 bg-base text-ink"
           >
             <option value="">選択してください</option>
             {items.map((item) => (
@@ -144,12 +144,12 @@ export function TransactionForm({ direction }: { direction: TxDirection }) {
           </select>
         </label>
 
-        <label className="text-sm flex flex-col gap-1">
+        <label className="text-sm flex flex-col gap-1 text-ink">
           仕入先
           <select
             value={form.supplier_id}
             onChange={(e) => setForm({ ...form, supplier_id: e.target.value })}
-            className="border rounded px-2 py-1.5"
+            className="border border-border rounded px-2 py-1.5 bg-base text-ink"
           >
             <option value="">選択してください</option>
             {suppliers.map((s) => (
@@ -161,19 +161,19 @@ export function TransactionForm({ direction }: { direction: TxDirection }) {
         </label>
 
         {direction === "in" && (
-          <label className="text-sm flex flex-col gap-1">
+          <label className="text-sm flex flex-col gap-1 text-ink">
             金額（税込単価）
             <input
               type="number"
               required
               value={form.unit_price}
               onChange={(e) => setForm({ ...form, unit_price: e.target.value })}
-              className="border rounded px-2 py-1.5"
+              className="border border-border rounded px-2 py-1.5 bg-base text-ink"
             />
           </label>
         )}
 
-        <label className="text-sm flex flex-col gap-1">
+        <label className="text-sm flex flex-col gap-1 text-ink">
           数量
           <input
             type="number"
@@ -181,16 +181,16 @@ export function TransactionForm({ direction }: { direction: TxDirection }) {
             required
             value={form.quantity}
             onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-            className="border rounded px-2 py-1.5"
+            className="border border-border rounded px-2 py-1.5 bg-base text-ink"
           />
         </label>
 
-        <label className="text-sm flex flex-col gap-1">
+        <label className="text-sm flex flex-col gap-1 text-ink">
           更新者
           <select
             value={form.staff_id}
             onChange={(e) => setForm({ ...form, staff_id: e.target.value })}
-            className="border rounded px-2 py-1.5"
+            className="border border-border rounded px-2 py-1.5 bg-base text-ink"
           >
             <option value="">選択してください</option>
             {staff.map((s) => (
@@ -201,13 +201,13 @@ export function TransactionForm({ direction }: { direction: TxDirection }) {
           </select>
         </label>
 
-        <label className="text-sm flex flex-col gap-1 col-span-2 sm:col-span-3">
+        <label className="text-sm flex flex-col gap-1 col-span-2 sm:col-span-3 text-ink">
           メモ
           <input
             type="text"
             value={form.note}
             onChange={(e) => setForm({ ...form, note: e.target.value })}
-            className="border rounded px-2 py-1.5"
+            className="border border-border rounded px-2 py-1.5 bg-base text-ink"
           />
         </label>
 
@@ -215,19 +215,19 @@ export function TransactionForm({ direction }: { direction: TxDirection }) {
           <button
             type="submit"
             disabled={submitting}
-            className="bg-gray-900 text-white px-4 py-2 rounded-md text-sm disabled:opacity-50"
+            className="bg-accent hover:bg-accent-strong text-white px-4 py-2 rounded-md text-sm disabled:opacity-50 shadow-soft"
           >
             {submitting ? "登録中…" : "記録する"}
           </button>
-          {message && <span className="text-sm text-gray-500">{message}</span>}
+          {message && <span className="text-sm text-muted">{message}</span>}
         </div>
       </form>
 
       <section>
-        <h2 className="font-semibold mb-2">直近の{title}記録</h2>
-        <div className="bg-white border rounded-lg overflow-hidden">
+        <h2 className="font-semibold mb-2 text-ink">直近の{title}記録</h2>
+        <div className="bg-surface border border-border rounded-lg overflow-hidden shadow-soft">
           <table className="w-full text-sm">
-            <thead className="bg-gray-100 text-gray-500 text-xs">
+            <thead className="bg-border/40 text-muted text-xs">
               <tr>
                 <th className="text-left px-3 py-2">日付</th>
                 <th className="text-left px-3 py-2">品名</th>
@@ -240,36 +240,36 @@ export function TransactionForm({ direction }: { direction: TxDirection }) {
                 <th className="text-left px-3 py-2">メモ</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-border">
               {recent.map((tx) => (
                 <tr key={tx.id}>
-                  <td className="px-3 py-2">{tx.occurred_on}</td>
-                  <td className="px-3 py-2">{tx.item_name}</td>
-                  <td className="px-3 py-2 text-gray-500">
+                  <td className="px-3 py-2 text-ink">{tx.occurred_on}</td>
+                  <td className="px-3 py-2 text-ink">{tx.item_name}</td>
+                  <td className="px-3 py-2 text-muted">
                     {tx.supplier_name ?? "-"}
                   </td>
                   {direction === "in" && (
-                    <td className="px-3 py-2 text-right">
+                    <td className="px-3 py-2 text-right text-ink">
                       {tx.unit_price != null
                         ? `¥${tx.unit_price.toLocaleString()}`
                         : "-"}
                     </td>
                   )}
-                  <td className="px-3 py-2 text-right">
+                  <td className="px-3 py-2 text-right text-ink">
                     {tx.quantity}
                     {tx.unit}
                   </td>
-                  <td className="px-3 py-2 text-gray-500">
+                  <td className="px-3 py-2 text-muted">
                     {tx.staff_name ?? "-"}
                   </td>
-                  <td className="px-3 py-2 text-gray-500">{tx.note ?? ""}</td>
+                  <td className="px-3 py-2 text-muted">{tx.note ?? ""}</td>
                 </tr>
               ))}
               {recent.length === 0 && (
                 <tr>
                   <td
                     colSpan={direction === "in" ? 7 : 6}
-                    className="px-3 py-6 text-center text-gray-400"
+                    className="px-3 py-6 text-center text-muted"
                   >
                     記録がありません
                   </td>

@@ -1,24 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* グレージュ・ベージュ系カラーパレット */
+  --color-base: #f7f5f0; /* メイン背景色 */
+  --color-surface: #ebe6dd; /* サブ背景・カード色 */
+  --color-border: #d5cec2; /* ボーダー・区切り線 */
+  --color-ink: #3e3a36; /* メインテキスト */
+  --color-muted: #7a736b; /* サブテキスト・注釈 */
+  --color-accent: #8c7a6b; /* メインアクセント・ボタン */
+  --color-accent-strong: #6e5d4f; /* ホバー・強調アクセント */
+  --color-warn: #a8493a; /* 警告（在庫僅少など）のテキスト色 */
+  --color-warn-surface: #f1ded4; /* 警告行の背景色 */
+  --shadow-soft: 0 1px 2px rgba(62, 58, 54, 0.06), 0 2px 8px rgba(62, 58, 54, 0.08);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-base: var(--color-base);
+  --color-surface: var(--color-surface);
+  --color-border: var(--color-border);
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-accent: var(--color-accent);
+  --color-accent-strong: var(--color-accent-strong);
+  --color-warn: var(--color-warn);
+  --color-warn-surface: var(--color-warn-surface);
+  --shadow-soft: var(--shadow-soft);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-base);
+  color: var(--color-ink);
 }
