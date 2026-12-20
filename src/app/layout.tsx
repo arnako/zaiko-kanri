@@ -8,9 +8,10 @@ export const metadata: Metadata = {
 };
 
 const NAV_ITEMS = [
-  { href: "/", label: "ダッシュボード" },
+  { href: "/", label: "トップ" },
+  { href: "/transactions/in", label: "入庫" },
+  { href: "/transactions/out", label: "出庫" },
   { href: "/inventory", label: "在庫一覧" },
-  { href: "/transactions", label: "入出庫記録" },
   { href: "/suppliers", label: "仕入先マスタ" },
   { href: "/staff", label: "担当者" },
 ];

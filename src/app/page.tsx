@@ -1,114 +1,67 @@
 import { getDb } from "@/lib/db";
 import type { InventorySummaryRow } from "@/lib/types";
 import Link from "next/link";
+import { InventoryTable } from "@/components/InventoryTable";
 
 export const dynamic = "force-dynamic";
 
-
-async function getAlerts(): Promise<InventorySummaryRow[]> {
+async function getInventory(): Promise<InventorySummaryRow[]> {
   const db = await getDb();
   const { results } = await db
-    .prepare(
-      "SELECT * FROM inventory_summary WHERE qty_total <= alert_threshold ORDER BY category, name"
-    )
+    .prepare("SELECT * FROM inventory_summary ORDER BY category, name")
     .all<InventorySummaryRow>();
   return results ?? [];
 }
 
-async function getTotals() {
-  const db = await getDb();
-  const { results } = await db
-    .prepare(
-      "SELECT category, COUNT(*) AS item_count, SUM(total_value) AS total_value FROM inventory_summary GROUP BY category"
-    )
-    .all<{ category: string; item_count: number; total_value: number }>();
-  return results ?? [];
-}
+const MENU = [
+  {
+    href: "/transactions/in",
+    label: "入庫",
+    desc: "仕入れた材料・商品を登録",
+    color: "bg-emerald-600 hover:bg-emerald-700",
+  },
+  {
+    href: "/transactions/out",
+    label: "出庫",
+    desc: "使用・販売した分を登録",
+    color: "bg-amber-600 hover:bg-amber-700",
+  },
+  {
+    href: "/inventory",
+    label: "在庫一覧",
+    desc: "品目ごとの在庫を詳しく見る",
+    color: "bg-gray-900 hover:bg-gray-800",
+  },
+];
 
-export default async function DashboardPage() {
-  const [alerts, totals] = await Promise.all([getAlerts(), getTotals()]);
+export default async function TopPage() {
+  const items = await getInventory();
+  const alerts = items.filter((i) => i.qty_total <= i.alert_threshold);
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-xl font-bold mb-1">ダッシュボード</h1>
-        <p className="text-sm text-gray-500">
-          入出庫記録から在庫数・在庫金額を自動集計して表示します。
-        </p>
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {MENU.map((m) => (
+          <Link
+            key={m.href}
+            href={m.href}
+            className={`${m.color} text-white rounded-xl p-6 flex flex-col gap-1 transition-colors`}
+          >
+            <span className="text-2xl font-bold">【{m.label}】</span>
+            <span className="text-sm opacity-90">{m.desc}</span>
+          </Link>
+        ))}
       </div>
 
-      <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {totals.map((t) => (
-          <div key={t.category} className="bg-white border rounded-lg p-4">
-            <div className="text-sm text-gray-500">
-              {t.category === "material" ? "材料" : "商品"} 在庫金額
-            </div>
-            <div className="text-2xl font-bold">
-              ¥{(t.total_value ?? 0).toLocaleString()}
-            </div>
-            <div className="text-xs text-gray-400">
-              品目数: {t.item_count}
-            </div>
-          </div>
-        ))}
-      </section>
+      {alerts.length > 0 && (
+        <div className="text-sm text-red-600 font-medium">
+          ⚠ 在庫僅少の品目が{alerts.length}件あります
+        </div>
+      )}
 
-      <section>
-        <h2 className="font-semibold mb-2 flex items-center gap-2">
-          <span className="inline-block w-2 h-2 rounded-full bg-red-500" />
-          在庫僅少アラート（{alerts.length}件）
-        </h2>
-        {alerts.length === 0 ? (
-          <p className="text-sm text-gray-500">
-            現在、閾値を下回っている品目はありません。
-          </p>
-        ) : (
-          <div className="bg-white border rounded-lg divide-y">
-            {alerts.map((a) => (
-              <div
-                key={a.item_id}
-                className="px-4 py-3 flex items-center justify-between text-sm"
-              >
-                <div>
-                  <span className="inline-block text-xs px-1.5 py-0.5 rounded bg-gray-100 mr-2">
-                    {a.category === "material" ? "材料" : "商品"}
-                  </span>
-                  <span className="font-medium">{a.name}</span>
-                  {a.supplier_name && (
-                    <span className="text-gray-400 ml-2">
-                      ({a.supplier_name})
-                    </span>
-                  )}
-                </div>
-                <div className="text-right">
-                  <span className="text-red-600 font-semibold">
-                    残り{a.qty_total}
-                    {a.unit}
-                  </span>
-                  <span className="text-gray-400 ml-2">
-                    （閾値 {a.alert_threshold}
-                    {a.unit}）
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <div className="flex gap-3">
-        <Link
-          href="/transactions"
-          className="text-sm bg-gray-900 text-white px-4 py-2 rounded-md"
-        >
-          入出庫を記録する
-        </Link>
-        <Link
-          href="/inventory"
-          className="text-sm border px-4 py-2 rounded-md"
-        >
-          在庫一覧を見る
-        </Link>
+      <div>
+        <h1 className="text-lg font-bold mb-2">現在の在庫一覧</h1>
+        <InventoryTable items={items} />
       </div>
     </div>
   );

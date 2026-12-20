@@ -1,8 +1,14 @@
 -- 在庫管理システム D1スキーマ
--- 既存のGoogleスプレッドシート「アプリ定義_在庫一覧」の構成を踏襲しつつ、
--- 入出庫記録から在庫数量・在庫金額を自動集計できる形に正規化している。
+-- 在庫評価は「最終仕入原価法」（直近の仕入単価で在庫を評価する方法）を採用。
+-- 入出庫記録を登録するだけで在庫数・在庫金額（最終仕入原価 × 数量）を自動集計する。
 
 PRAGMA foreign_keys = ON;
+
+DROP VIEW IF EXISTS inventory_summary;
+DROP TABLE IF EXISTS stock_transactions;
+DROP TABLE IF EXISTS items;
+DROP TABLE IF EXISTS staff_members;
+DROP TABLE IF EXISTS suppliers;
 
 -- 仕入先マスタ（元シート: 初回★仕入先登録）
 CREATE TABLE IF NOT EXISTS suppliers (
@@ -16,7 +22,7 @@ CREATE TABLE IF NOT EXISTS suppliers (
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- 担当者マスタ（ログインは行わず、入出庫記録時に選択するだけの簡易マスタ）
+-- 担当者（更新者）マスタ（ログインは行わず、入出庫記録時に選択するだけの簡易マスタ）
 CREATE TABLE IF NOT EXISTS staff_members (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   name       TEXT NOT NULL,
@@ -26,14 +32,15 @@ CREATE TABLE IF NOT EXISTS staff_members (
 
 -- 品目マスタ（元シート: 在庫【材料】在庫【商品】の品名行に相当）
 -- category: 'material' | 'product'
+-- last_unit_price: 最終仕入原価法で使う「直近の仕入単価」。入庫のたびに更新される。
 CREATE TABLE IF NOT EXISTS items (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
   category        TEXT NOT NULL CHECK (category IN ('material', 'product')),
   name            TEXT NOT NULL,
   unit            TEXT NOT NULL,             -- 個・袋・箱・本 など
   default_supplier_id INTEGER REFERENCES suppliers(id),
-  last_unit_price INTEGER NOT NULL DEFAULT 0, -- 直近仕入単価（税込・円）
-  alert_threshold INTEGER NOT NULL DEFAULT 0, -- この数量以下でアラート対象（未開封+使用中の合計数）
+  last_unit_price INTEGER NOT NULL DEFAULT 0, -- 直近仕入単価（税込・円）＝最終仕入原価
+  alert_threshold INTEGER NOT NULL DEFAULT 0, -- この数量以下でアラート対象
   is_active       INTEGER NOT NULL DEFAULT 1,
   created_at      TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at      TEXT NOT NULL DEFAULT (datetime('now')),
@@ -42,18 +49,17 @@ CREATE TABLE IF NOT EXISTS items (
 
 -- 入出庫記録（元シート: 入出庫記録）
 -- direction: 'in'(入庫) | 'out'(出庫)
--- status: 未開封(sealed) / 使用中(open) の数量区分。出庫は基本 sealed から減算し、
---         「開封（sealed→openへの振替）」は quantity_sealed_delta / quantity_open_delta の両方を使う特殊行として扱う。
+-- qty_delta: 入庫は+、出庫は-。在庫数は SUM(qty_delta) で求める。
 CREATE TABLE IF NOT EXISTS stock_transactions (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   occurred_on   TEXT NOT NULL,              -- 日付 (YYYY-MM-DD)
-  direction     TEXT NOT NULL CHECK (direction IN ('in', 'out', 'adjust')),
+  direction     TEXT NOT NULL CHECK (direction IN ('in', 'out')),
   item_id       INTEGER NOT NULL REFERENCES items(id),
   supplier_id   INTEGER REFERENCES suppliers(id),
-  unit_price    INTEGER NOT NULL DEFAULT 0, -- 入庫単価(税込)。出庫行では0でも可
-  qty_sealed_delta INTEGER NOT NULL DEFAULT 0, -- 未開封数量の増減（出庫はマイナス）
-  qty_open_delta   INTEGER NOT NULL DEFAULT 0, -- 使用中数量の増減
-  staff_id      INTEGER REFERENCES staff_members(id), -- 担当者
+  unit_price    INTEGER,                    -- 入庫時の金額（税込・単価）。出庫では未使用
+  quantity      INTEGER NOT NULL,           -- 入力された数量（正の値）
+  qty_delta     INTEGER NOT NULL,           -- 在庫集計用の増減（入庫+ / 出庫-）
+  staff_id      INTEGER REFERENCES staff_members(id), -- 更新者
   note          TEXT,
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -61,8 +67,8 @@ CREATE TABLE IF NOT EXISTS stock_transactions (
 CREATE INDEX IF NOT EXISTS idx_stock_tx_item ON stock_transactions(item_id);
 CREATE INDEX IF NOT EXISTS idx_stock_tx_date ON stock_transactions(occurred_on);
 
--- 在庫サマリ（在庫【材料】【商品】の自動集計ビュー）
--- 合計金額は元シートと同じロジック: 単価 × (未開封数量 + 使用中数量) の切り捨て
+-- 在庫サマリ（在庫一覧画面用の自動集計ビュー）
+-- 在庫金額 = 直近仕入単価（最終仕入原価）× 現在庫数量 … 最終仕入原価法
 CREATE VIEW IF NOT EXISTS inventory_summary AS
 SELECT
   i.id              AS item_id,
@@ -72,12 +78,8 @@ SELECT
   i.last_unit_price,
   i.alert_threshold,
   s.name            AS supplier_name,
-  COALESCE(SUM(t.qty_sealed_delta), 0) AS qty_sealed,
-  COALESCE(SUM(t.qty_open_delta), 0)   AS qty_open,
-  COALESCE(SUM(t.qty_sealed_delta), 0) + COALESCE(SUM(t.qty_open_delta), 0) AS qty_total,
-  CAST(i.last_unit_price *
-    (COALESCE(SUM(t.qty_sealed_delta), 0) + COALESCE(SUM(t.qty_open_delta), 0))
-    AS INTEGER) AS total_value
+  COALESCE(SUM(t.qty_delta), 0) AS qty_total,
+  CAST(i.last_unit_price * COALESCE(SUM(t.qty_delta), 0) AS INTEGER) AS total_value
 FROM items i
 LEFT JOIN stock_transactions t ON t.item_id = i.id
 LEFT JOIN suppliers s ON s.id = i.default_supplier_id

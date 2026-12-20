@@ -1,5 +1,5 @@
 export type ItemCategory = "material" | "product";
-export type TxDirection = "in" | "out" | "adjust";
+export type TxDirection = "in" | "out";
 
 export interface Supplier {
   id: number;
@@ -35,8 +35,6 @@ export interface InventorySummaryRow {
   last_unit_price: number;
   alert_threshold: number;
   supplier_name: string | null;
-  qty_sealed: number;
-  qty_open: number;
   qty_total: number;
   total_value: number;
 }
@@ -47,9 +45,9 @@ export interface StockTransaction {
   direction: TxDirection;
   item_id: number;
   supplier_id: number | null;
-  unit_price: number;
-  qty_sealed_delta: number;
-  qty_open_delta: number;
+  unit_price: number | null;
+  quantity: number;
+  qty_delta: number;
   staff_id: number | null;
   note: string | null;
 }
